@@ -1,0 +1,92 @@
+global:
+  hosts:
+    domain: k3d.local
+    https: false # Using HTTP only (no SSL)
+
+  ingress:
+    enabled: true
+    class: traefik
+    configureCertmanager: false # Won't set up SSL certificates
+    tls:
+      enabled: false   # No HTTPS encryption
+
+  # No external network calls
+  appConfig:
+    enableUsagePing: false
+    enableSeatLink: false
+  time_zone: UTC
+
+installCertmanager: false # No automatic SSL certificate management
+
+nginx-ingress:
+  enabled: false
+
+prometheus:
+  install: false # No monitoring/metrics collection
+
+gitlab-runner:
+  install: false # No CI/CD pipeline execution
+
+postgresql:
+  install: true
+  metrics:
+    enabled: false # No Prometheus metrics
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+redis:
+  install: true
+  metrics:
+    enabled: false
+  master:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+
+minio: # Object storage for files/artifacts
+  install: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+gitlab:
+  webservice:
+    minReplicas: 1
+    maxReplicas: 1
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+
+  sidekiq: # Background job processor
+    minReplicas: 1
+    maxReplicas: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+
+  gitaly:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+
+  gitlab-shell:
+    minReplicas: 1
+    maxReplicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+
+registry:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi

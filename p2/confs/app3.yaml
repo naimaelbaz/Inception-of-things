@@ -1,0 +1,70 @@
+# ConfigMap stores simple data like HTML file
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app3-html
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>App 3</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 40px; }
+            h1 { color: #3366cc; }
+            .container { max-width: 800px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1> App 3 - Success! </h1>
+            <p>This is App 3 running on K3s.</p>
+            <p>Host: app3.com</p>
+            <p>IP: 192.168.56.110 (Vagrant VM)</p>
+            <p>Port: 8080 (Forwarded to your Mac)</p>
+        </div>
+    </body>
+    </html>
+
+---
+# Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app3
+spec:  # the actual configuration describing what i want
+  replicas: 1
+  selector: # how k8s identifies the pod
+    matchLabels:
+      app: app3
+  template:
+    metadata:
+      labels:
+        app: app3
+    spec:
+      containers:
+        - name: app3
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap:
+            name: app3-html
+
+---
+# Server exposes your Deployment so other parts of the cluster can access it.
+# Without a server, the ingress cannot reach your application.
+apiVersion: v1
+kind: Service
+metadata:
+  name: app3-service
+spec:
+  selector:
+    app: app3
+  ports:
+    - port: 80
+      targetPort: 80
